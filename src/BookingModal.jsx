@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { BOOKING_RECIPIENT_EMAIL, CALL_TIME_SLOTS } from './config/booking.js';
-import { submitBookingEmail } from './utils/submitBooking.js';
+import { submitBooking } from './utils/submitBooking.js';
 
 const emptyForm = {
   name: '',
@@ -75,7 +75,7 @@ export default function BookingModal({ isOpen, onClose }) {
     setErrorMessage('');
 
     const callSummary = `${formatCallDate(form.callDate)} at ${form.callTime}`;
-    const body = [
+    const fullMessage = [
       `Preferred consultation call: ${callSummary}`,
       form.phone ? `Phone: ${form.phone}` : null,
       '',
@@ -89,12 +89,14 @@ export default function BookingModal({ isOpen, onClose }) {
       : `RM Designs booking from ${form.name}`;
 
     try {
-      await submitBookingEmail({
+      await submitBooking({
         name: form.name,
         email: form.email,
         phone: form.phone,
         subject: form.subject || 'RM Designs — consultation request',
-        message: body,
+        message: fullMessage,
+        callDate: form.callDate,
+        callTime: form.callTime,
         emailSubject,
       });
       setStatus('success');
