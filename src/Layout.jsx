@@ -1,4 +1,5 @@
 import { Link, Outlet } from 'react-router-dom';
+import { BookingButton } from './BookingButton.jsx';
 import logo from './assets/rmlogo.jpeg';
 import './App.css';
 
@@ -21,9 +22,7 @@ export function Layout() {
           <Link to={{ pathname: '/', hash: '#process' }}>Process</Link>
           <Link to="/gallery">Gallery</Link>
           <Link to={{ pathname: '/', hash: '#coverage' }}>Coverage</Link>
-          <Link to={{ pathname: '/', hash: '#contact' }} className="book-link">
-            Book Now
-          </Link>
+          <BookingButton className="book-link">Book Now</BookingButton>
         </nav>
       </header>
 
@@ -42,12 +41,9 @@ export function Layout() {
             24 hours.
           </p>
           <div className="footer-cta-actions">
-            <a
-              className="primary-button"
-              href="mailto:hello@rmdesignspgh.com?subject=Free%20consultation%20request"
-            >
+            <BookingButton className="primary-button">
               Book Free Consultation
-            </a>
+            </BookingButton>
             <a className="footer-phone-link" href="tel:+14122095147">
               412-209-5147
             </a>

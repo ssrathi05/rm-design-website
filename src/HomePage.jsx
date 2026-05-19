@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { BookingButton } from './BookingButton.jsx';
 import storyPortrait from './assets/story-portrait.jpg';
 import portfolioBabyShower from './assets/baby shower/babyshower_cover.jpg';
 import portfolioBirthday from './assets/birthday/birthdays_cover.jpg';
@@ -101,9 +102,9 @@ export default function HomePage() {
           </p>
 
           <div className="hero-buttons">
-            <a href="#contact" className="primary-button">
+            <BookingButton className="primary-button">
               Book Free Consultation
-            </a>
+            </BookingButton>
             <a href="#services" className="secondary-button">
               Our Services
             </a>
@@ -184,7 +185,7 @@ export default function HomePage() {
               is organic and elegant—fully custom, never generic—with a personal touch from
               first conversation to installation.
             </p>
-            <a href="#contact" className="story-cta">
+            <a href="#about" className="story-cta">
               Learn Our Story
             </a>
           </div>
