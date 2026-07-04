@@ -1,64 +1,68 @@
+function imageFromPath(path, mod) {
+  const file = path.split('/').pop() ?? path;
+  const base = file.replace(/\.[^.]+$/i, '').replace(/[-_]/g, ' ');
+  return {
+    src: mod.default,
+    alt: `RM Designs event decor — ${base}`,
+    filename: file,
+  };
+}
+
 function collectImages(globModules) {
   return Object.entries(globModules)
     .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
-    .map(([path, mod]) => {
-      const file = path.split('/').pop() ?? path;
-      const base = file.replace(/\.[^.]+$/i, '').replace(/[-_]/g, ' ');
-      return {
-        src: mod.default,
-        alt: `RM Designs event decor — ${base}`,
-      };
-    });
+    .map(([path, mod]) => imageFromPath(path, mod));
 }
 
-const babyShowerImages = import.meta.glob('./assets/baby shower/*.{jpg,jpeg,png,webp}', {
+function findCoverImage(globModules, images) {
+  const coverEntry = Object.entries(globModules).find(([path]) =>
+    /cover/i.test(path.split('/').pop() ?? path),
+  );
+
+  if (coverEntry) {
+    return imageFromPath(coverEntry[0], coverEntry[1]);
+  }
+
+  return images[0] ?? null;
+}
+
+const weddingImages = import.meta.glob('./assets/wedding/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', {
   eager: true,
 });
-const birthdayImages = import.meta.glob('./assets/birthday/*.{jpg,jpeg,png,webp}', {
+const babyShowerImages = import.meta.glob('./assets/baby shower/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', {
   eager: true,
 });
-const weddingImages = import.meta.glob('./assets/wedding/*.{jpg,jpeg,png,webp}', {
+const centerpieceImages = import.meta.glob('./assets/centerpieces/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', {
   eager: true,
 });
-const graduationImages = import.meta.glob('./assets/graduation/*.{jpg,jpeg,png,webp}', {
+const graduationImages = import.meta.glob('./assets/graduation/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', {
   eager: true,
 });
-const southAsianImages = import.meta.glob('./assets/south asain/*.{jpg,jpeg,png,webp}', {
+const birthdayImages = import.meta.glob('./assets/birthday/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', {
   eager: true,
 });
-const anniversaryImages = import.meta.glob('./assets/anniversarry/*.{jpg,jpeg,png,webp}', {
+const southAsianImages = import.meta.glob('./assets/south asain/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', {
   eager: true,
 });
 
+function buildSection(id, title, globModules) {
+  const images = collectImages(globModules);
+  return {
+    id,
+    title,
+    images,
+    cover: findCoverImage(globModules, images),
+  };
+}
+
 export const GALLERY_SECTIONS = [
-  {
-    id: 'baby-showers',
-    title: 'Baby Showers',
-    images: collectImages(babyShowerImages),
-  },
-  {
-    id: 'birthdays',
-    title: 'Birthdays',
-    images: collectImages(birthdayImages),
-  },
-  {
-    id: 'weddings',
-    title: 'Weddings',
-    images: collectImages(weddingImages),
-  },
-  {
-    id: 'graduation',
-    title: 'Graduation',
-    images: collectImages(graduationImages),
-  },
-  {
-    id: 'south-asian-events',
-    title: 'South Asian Events',
-    images: collectImages(southAsianImages),
-  },
-  {
-    id: 'anniversaries',
-    title: 'Anniversaries',
-    images: collectImages(anniversaryImages),
-  },
+  buildSection('weddings', 'Weddings', weddingImages),
+  buildSection('baby-showers', 'Baby Showers', babyShowerImages),
+  buildSection('centerpieces', 'Centerpieces', centerpieceImages),
+  buildSection('graduation', 'Graduation', graduationImages),
+  buildSection('birthdays', 'Birthdays', birthdayImages),
+  buildSection('south-asian', 'South Asian', southAsianImages),
 ];
+
+/** Hero background — centerpieces_1 from centerpieces folder */
+export { default as heroBackgroundImage } from './assets/centerpieces/centerpieces_1.jpeg';

@@ -1,66 +1,163 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BookingButton } from './BookingButton.jsx';
-import storyPortrait from './assets/story-portrait.jpg';
-import portfolioBabyShower from './assets/baby shower/babyshower_cover.jpg';
-import portfolioBirthday from './assets/birthday/birthdays_cover.jpg';
-import portfolioWedding from './assets/wedding/wedding_cover.jpg';
-import portfolioGraduation from './assets/graduation/graduation_cover.jpg';
-import portfolioSouthAsian from './assets/south asain/southasian_cover.jpg';
-import portfolioAnniversary from './assets/anniversarry/anniversarry_cover.jpg';
+import BookingFormSection from './BookingFormSection.jsx';
+import { PhotoPlaceholder, PLACEHOLDER_LABELS } from './PhotoPlaceholder.jsx';
+import { GALLERY_SECTIONS, heroBackgroundImage } from './galleryData';
+import rashmiProfile from './assets/rashmi_profile.JPG';
+import shreyaGrad from './assets/graduation/shreya_grad.jpg';
+import { sectionCover } from './utils/galleryImages.js';
+const PHONE = '412-209-5147';
+const PHONE_HREF = 'tel:+14122095147';
 
-const PORTFOLIO_ITEMS = [
+const BADGES = [
+  { label: 'Women-Owned', icon: '♀' },
+  { label: 'Custom Designs', icon: '✦' },
+  { label: '5.0 Stars', icon: '★' },
+  { label: '24 Hours', icon: '◷' },
+];
+
+const SERVICES = [
   {
-    sectionId: 'baby-showers',
-    title: 'Baby Showers',
-    caption: 'Sage & Gold Birthday Garland',
-    image: portfolioBabyShower,
-  },
-  {
-    sectionId: 'birthdays',
-    title: 'Birthdays',
-    caption: 'Gender Reveal Arch & Backdrop',
-    image: portfolioBirthday,
-  },
-  {
-    sectionId: 'weddings',
     title: 'Weddings',
-    caption: 'Bridal Shower Hoop Arch',
-    image: portfolioWedding,
+    description: 'Your love story deserves the most beautiful backdrop',
+    sectionId: 'weddings',
   },
   {
-    sectionId: 'graduation',
+    title: 'Baby Showers',
+    description: 'Soft, elegant, perfectly themed — welcome your little one in style',
+    sectionId: 'baby-showers',
+  },
+  {
+    title: 'Centerpieces',
+    description: 'Custom table decor and floral clusters that elevate every celebration',
+    sectionId: 'centerpieces',
+  },
+  {
     title: 'Graduation',
-    caption: 'Birthday Arch Backdrop Package',
-    image: portfolioGraduation,
+    description: 'A backdrop as grand as their future',
+    sectionId: 'graduation',
   },
   {
-    sectionId: 'south-asian-events',
-    title: 'South Asian Events',
-    caption: 'Centrepiece Clusters Sage & Gold',
-    image: portfolioSouthAsian,
+    title: 'Birthdays',
+    description: 'From first birthdays to milestones — we make every age magical',
+    sectionId: 'birthdays',
   },
   {
-    sectionId: 'anniversaries',
-    title: 'Anniversaries',
-    caption: 'Dusty Rose Baby Shower Arch',
-    image: portfolioAnniversary,
+    title: 'South Asian',
+    description: 'Beautiful setups for mehndi, haldi, sangeet, and cultural celebrations',
+    sectionId: 'south-asian',
   },
 ];
 
-const COVERAGE_CITIES = [
-  'Pittsburgh',
-  'Oakland',
-  'Shadyside',
-  'Lawrenceville',
-  'South Side',
-  'North Side',
-  'Mt. Lebanon',
-  'Cranberry Township',
-  'Monroeville',
-  'Bethel Park',
-  '& Surrounding PA Areas',
+const VALUES = [
+  'Custom Designs',
+  'Always On Time',
+  'Clear Communication',
+  'Reasonable Pricing',
+  'Detail Focused',
+  'Repeat Clients',
 ];
+
+const VISION_ITEMS = [
+  'Wedding Decor',
+  'Birthday Backdrops',
+  'Baby Showers',
+  'Graduation Setups',
+  'Balloon Arches',
+  'Party Hall Transformations',
+  'Custom Themed Decor',
+];
+
+const REVIEWS = [
+  {
+    quote:
+      'Rashmi listened carefully and helped decide color palette, lights, even cake design. Very easy to work with!',
+    author: 'Mega Varun',
+  },
+  {
+    quote:
+      'Part of every event for 4 years — jaw dropping designs every single time. Call RM Designs first!',
+    author: 'Divya Madan',
+  },
+  {
+    quote:
+      'Created exactly what I imagined, arrived on time, very reasonable. Highly recommend!',
+    author: 'Vaibhavi Kulkarni',
+  },
+  {
+    quote:
+      'Seamless from start to finish. Reasonable pricing, effortless communication, stunning results.',
+    author: 'Ramadevi Kalla',
+  },
+];
+
+const FAQ_ITEMS = [
+  {
+    question: 'What events do you decorate?',
+    answer:
+      'We specialize in weddings, baby showers, centerpieces, graduations, birthdays, South Asian celebrations, and fully custom themed decor across Pittsburgh and surrounding areas.',
+  },
+  {
+    question: 'How far in advance should I book?',
+    answer:
+      'We recommend booking at least 2–3 months in advance for weddings and large events. For smaller celebrations, 3–4 weeks is often enough — reach out and we will do our best to accommodate your date.',
+  },
+  {
+    question: 'Do you offer custom themed decor?',
+    answer:
+      'Absolutely. Every design is 100% custom — we work with your colors, theme, and vision to create something uniquely yours. No templates, ever.',
+  },
+  {
+    question: 'What areas do you serve?',
+    answer:
+      'We are based in Pittsburgh, PA and serve the greater Pittsburgh metro area including Oakland, Shadyside, Lawrenceville, Mt. Lebanon, Cranberry Township, and surrounding communities.',
+  },
+  {
+    question: 'How does pricing work?',
+    answer:
+      'Pricing depends on event size, decor complexity, and setup requirements. We offer reasonable rates with transparent quotes — fill out our inquiry form for a personalized estimate.',
+  },
+  {
+    question: 'Can I see examples of previous work?',
+    answer:
+      'Yes! Visit our gallery page to see weddings, baby showers, centerpieces, graduations, birthdays, South Asian events, and more.',
+  },
+];
+
+function FaqAccordion() {  const [openIndex, setOpenIndex] = useState(null);
+
+  return (
+    <section id="faq" className="faq-section">
+      <div className="container">
+        <div className="section-header">
+          <h2>Frequently Asked Questions</h2>
+        </div>
+
+        <div className="faq-list">
+          {FAQ_ITEMS.map((item, index) => {
+            const isOpen = openIndex === index;
+            return (
+              <div key={item.question} className={`faq-item${isOpen ? ' is-open' : ''}`}>
+                <button
+                  type="button"
+                  className="faq-question"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenIndex(isOpen ? null : index)}
+                >
+                  <span>{item.question}</span>
+                  <span className="faq-icon" aria-hidden="true">
+                    {isOpen ? '−' : '+'}
+                  </span>
+                </button>
+                {isOpen ? <div className="faq-answer">{item.answer}</div> : null}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function HomePage() {
   const location = useLocation();
@@ -87,85 +184,46 @@ export default function HomePage() {
 
   return (
     <main id="home">
-      <section className="hero-section" aria-label="Introduction">
-        <div className="hero-text">
-          <p className="eyebrow">Serving Pittsburgh, PA & Surrounding Areas</p>
+      <section className="hero-fullscreen" aria-label="Introduction">
+        <div className="hero-fullscreen-bg" aria-hidden="true">
+          <img src={heroBackgroundImage} alt="" />
+          <div className="hero-fullscreen-overlay" />
+        </div>
 
-          <h1>Bringing Your Celebration Vision to Life</h1>
-
-          <p className="hero-description">
-            Custom balloon garlands, elegant arches, backdrop packages, and event
-            styling for birthdays, baby showers, bridal showers, graduations,
-            weddings, and special celebrations across Pittsburgh. We also love
-            creating decor for South Asian events, including mehndi, haldi,
-            sangeet, and other culturally rich celebrations.
+        <div className="hero-fullscreen-content">
+          <h1>
+            Pittsburgh&apos;s #1 Trusted Event Decorator —{' '}
+            <span className="hero-brand italic">RM Designs ✨</span>
+          </h1>
+          <p className="hero-fullscreen-sub">
+            Weddings, birthdays, baby showers, graduations &amp; more — Pittsburgh
+            &amp; beyond
           </p>
-
-          <div className="hero-buttons">
-            <BookingButton className="primary-button">
-              Book Free Consultation
-            </BookingButton>
-            <a href="#services" className="secondary-button">
-              Our Services
+          <div className="hero-fullscreen-actions">
+            <a href={PHONE_HREF} className="btn btn-hero-primary">
+              Book Now — {PHONE}
             </a>
+            <Link to="/gallery" className="btn btn-hero-outline">
+              View Our Work
+            </Link>
           </div>
         </div>
       </section>
 
-      <section id="services" className="services-section">
-        <div className="section-heading">
-          <p className="eyebrow">Our Services</p>
-          <h2>Decor designed around your celebration</h2>
-          <p>
-            From intimate home celebrations to large cultural events, RM Designs creates
-            custom setups that match your colors, theme, and vision.
-          </p>
-        </div>
+      <section id="about" className="about-ref-section">
+        <div className="container about-ref-inner">
+          <figure className="about-ref-photo">
+            <img
+              src={rashmiProfile}
+              alt="Rashmi Maheshwari, founder of RM Designs"
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
 
-        <div className="services-grid">
-          <div className="service-card">
-            <span className="service-number">01</span>
-            <h3>Balloon Garlands</h3>
-            <p>
-              Custom balloon garlands for dessert tables, entrances, backdrops, and
-              photo areas.
-            </p>
-          </div>
-
-          <div className="service-card">
-            <span className="service-number">02</span>
-            <h3>Arches & Backdrops</h3>
-            <p>
-              Elegant arches, panels, and backdrop designs for birthdays, showers,
-              graduations, and weddings.
-            </p>
-          </div>
-
-          <div className="service-card">
-            <span className="service-number">03</span>
-            <h3>South Asian Decor</h3>
-            <p>
-              Beautiful setups for mehndi, haldi, sangeet, engagements, poojas, and
-              wedding celebrations.
-            </p>
-          </div>
-
-          <div className="service-card">
-            <span className="service-number">04</span>
-            <h3>Full Event Styling</h3>
-            <p>
-              Complete decor packages with balloons, florals, signs, table decor, and
-              custom details.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section id="about" className="story-section" aria-labelledby="story-heading">
-        <div className="story-inner">
-          <div className="story-copy">
-            <p className="eyebrow">Our Story</p>
-            <h2 id="story-heading">Born From a Love for Beautiful Celebrations</h2>
+          <div className="about-ref-copy">
+            <p className="about-ref-eyebrow">Our Story</p>
+            <h2>Born From a Love for Beautiful Celebrations</h2>
             <p>
               RM Designs began with founder <strong>Rashmi Maheshwari</strong> and a love of
               hands-on creativity. During the COVID-19 pandemic in 2020, she turned to DIY
@@ -180,152 +238,178 @@ export default function HomePage() {
               every client: each design is tailored to your colors, your culture, and your
               vision, with care taken at every step to bring it to life.
             </p>
-            <p className="story-lead">
+            <p className="about-ref-lead">
               We believe every celebration deserves to feel truly special. Our balloon art
               is organic and elegant—fully custom, never generic—with a personal touch from
               first conversation to installation.
             </p>
-            <a href="#about" className="story-cta">
-              Learn Our Story
-            </a>
-          </div>
 
-          <div className="story-aside">
-            <figure className="story-photo">
-              <img
-                src={storyPortrait}
-                alt="Rashmi Maheshwari, founder of RM Designs"
-                width={640}
-                height={800}
-              />
-            </figure>
-
-            <ul className="story-highlights">
-              <li>
-                <h3>100% Custom Designs</h3>
-                <p>
-                  No templates. Every garland and arch is designed specifically for your
-                  vision.
-                </p>
-              </li>
-              <li>
-                <h3>Full Delivery &amp; Setup</h3>
-                <p>
-                  We handle everything—delivery, installation, and breakdown included.
-                </p>
-              </li>
-              <li>
-                <h3>Free Consultation &amp; Custom Mockup</h3>
-                <p>
-                  Book a free consultation and receive a custom design mockup before you
-                  commit.
-                </p>
-              </li>
+            <ul className="about-ref-badges">
+              {BADGES.map((badge) => (
+                <li key={badge.label}>
+                  <span className="badge-dot" aria-hidden="true">
+                    {badge.icon}
+                  </span>
+                  {badge.label}
+                </li>
+              ))}
             </ul>
           </div>
         </div>
       </section>
 
-      <section id="process" className="process-section" aria-labelledby="process-heading">
-        <div className="section-heading">
-          <p className="eyebrow">The Process</p>
-          <h2 id="process-heading">How to Book Your Dream Décor</h2>
-          <p>
-            Three simple steps from vision to stunning, event-ready décor.
-          </p>
-        </div>
+      <section id="services" className="services-ref-section">
+        <div className="container">
+          <div className="section-header">
+            <h2>Our Services</h2>
+            <p>
+              From grand weddings to intimate gatherings, we provide luxury decor tailored
+              to your unique vision.
+            </p>
+          </div>
 
-        <ol className="process-steps">
-          <li className="process-step">
-            <span className="process-step-number" aria-hidden="true">
-              01
-            </span>
-            <h3>Free Consultation</h3>
-            <p>
-              Tell us your vision — event date, color palette, and theme. We provide a
-              free custom mockup so you see your design before booking.
-            </p>
-          </li>
-          <li className="process-step">
-            <span className="process-step-number" aria-hidden="true">
-              02
-            </span>
-            <h3>Secure Your Date</h3>
-            <p>
-              A 50% deposit secures your event date and begins your design process. We
-              recommend booking at least 3 months in advance.
-            </p>
-          </li>
-          <li className="process-step">
-            <span className="process-step-number" aria-hidden="true">
-              03
-            </span>
-            <h3>Sit Back &amp; Celebrate</h3>
-            <p>
-              We arrive, set up everything, and leave your space looking stunning. You
-              enjoy every moment — no setup stress, just beautiful décor.
-            </p>
-          </li>
-        </ol>
+          <div className="services-ref-grid">
+            {SERVICES.map((service) => {
+              const cover = sectionCover(service.sectionId);
+              return (
+                <article key={service.title} className="service-ref-card">
+                  <div className="service-ref-image">
+                    {cover ? (
+                      <img src={cover.src} alt={service.title} loading="lazy" decoding="async" />
+                    ) : (
+                      <PhotoPlaceholder label={service.title} />
+                    )}
+                    <span className="service-ref-badge">Available Now</span>
+                  </div>
+                  <div className="service-ref-body">
+                    <h3>{service.title}</h3>
+                    <p>{service.description}</p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
       </section>
 
-      <section id="portfolio" className="portfolio-section" aria-labelledby="portfolio-heading">
-        <div className="section-heading">
-          <p className="eyebrow">Our Portfolio</p>
-          <h2 id="portfolio-heading">Recent Work</h2>
-          <p>
-            A glimpse of the celebrations we have made unforgettable across Pittsburgh
-            and the surrounding area. Tap a category to open the full gallery for that
-            style of event.
-          </p>
+      <section className="values-section">
+        <div className="values-section-bg" aria-hidden="true" />
+        <div className="container values-section-inner">
+          <h2>Where Your Vision Meets Our Creativity</h2>
+          <ul className="values-grid">
+            {VALUES.map((value) => (
+              <li key={value} className="value-item">
+                <span className="value-icon" aria-hidden="true">
+                  ✦
+                </span>
+                <h3>{value}</h3>
+              </li>
+            ))}
+          </ul>
+          <a href={PHONE_HREF} className="btn btn-hero-outline values-cta">
+            Let&apos;s Plan Your Event — {PHONE}
+          </a>
         </div>
+      </section>
 
-        <div className="portfolio-grid">
-          {PORTFOLIO_ITEMS.map((item) => (
-            <Link
-              key={item.title}
-              to={`/gallery#${item.sectionId}`}
-              className="portfolio-card-link"
-            >
-              <article className="portfolio-card">
-                <img
-                  src={item.image}
-                  alt={`${item.title}: ${item.caption}`}
-                  className="portfolio-thumb"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div className="portfolio-card-body">
-                  <h3>{item.title}</h3>
-                  <p>{item.caption}</p>
+      <section className="vision-section">
+        <div className="container vision-inner">
+          <div className="vision-copy">
+            <h2>
+              No Vision Too Big.{' '}
+              <span className="italic text-primary">No Detail Too Small.</span>
+            </h2>
+            <ul className="vision-list">
+              {VISION_ITEMS.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <a href={PHONE_HREF} className="btn btn-primary">
+              Discuss Your Event — {PHONE}
+            </a>
+          </div>
+          <figure className="vision-photo">
+            <img
+              src={shreyaGrad}
+              alt="RM Designs graduation decor setup"
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+        </div>
+      </section>
+
+      <BookingFormSection />
+
+      <section id="reviews" className="reviews-section">
+        <div className="container">
+          <div className="section-header">
+            <h2>
+              <span className="review-stars" aria-hidden="true">
+                ⭐
+              </span>{' '}
+              5.0 — 49 Reviews
+            </h2>
+            <p>See what our beautiful clients have to say</p>
+          </div>
+
+          <div className="reviews-grid">
+            {REVIEWS.map((review) => (
+              <blockquote key={review.author} className="review-card">
+                <div className="review-stars-row" aria-hidden="true">
+                  {'★★★★★'}
                 </div>
-              </article>
-            </Link>
-          ))}
-        </div>
+                <p>&ldquo;{review.quote}&rdquo;</p>
+                <footer>— {review.author}</footer>
+              </blockquote>
+            ))}
+          </div>
 
-        <div className="portfolio-cta-wrap">
-          <Link className="portfolio-cta secondary-button" to="/gallery">
-            View Full Gallery
-          </Link>
+          <div className="section-cta-wrap">
+            <a
+              href="https://www.google.com/search?q=RM+Designs+Pittsburgh+reviews"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-outline"
+            >
+              Read All 49 Reviews on Google
+            </a>
+          </div>
         </div>
       </section>
 
-      <section id="coverage" className="coverage-section" aria-labelledby="coverage-heading">
-        <div className="section-heading">
-          <p className="eyebrow">Service Coverage</p>
-          <h2 id="coverage-heading">Proudly Serving Pittsburgh, PA</h2>
-          <p>
-            Based in Pittsburgh, PA — delivering and installing balloon décor across the
-            greater Pittsburgh metro area.
-          </p>
+      <FaqAccordion />
+      <section className="instagram-section">
+        <div className="container">
+          <div className="section-header">
+            <h2>
+              Follow Our Work{' '}
+              <span className="section-sparkle" aria-hidden="true">
+                ✨
+              </span>
+            </h2>
+          </div>
+          <div className="instagram-grid">
+            {GALLERY_SECTIONS.slice(0, 4).map((section) => {
+              const cover = sectionCover(section.id);
+              return (
+                <a
+                  key={section.id}
+                  href="https://www.instagram.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="instagram-card"
+                >
+                  {cover ? (
+                    <img src={cover.src} alt="" loading="lazy" decoding="async" />
+                  ) : (
+                    <PhotoPlaceholder label={PLACEHOLDER_LABELS.insta} />
+                  )}
+                </a>
+              );
+            })}
+          </div>
         </div>
-
-        <ul className="coverage-cities">
-          {COVERAGE_CITIES.map((city) => (
-            <li key={city}>{city}</li>
-          ))}
-        </ul>
       </section>
     </main>
   );
