@@ -30,5 +30,11 @@ service cloud.firestore {
     match /transactions/{transactionId} {
       allow read, create, update, delete: if isAdmin();
     }
+
+    // Public gallery metadata (images served from Storage)
+    match /gallerySections/{sectionId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
   }
 }

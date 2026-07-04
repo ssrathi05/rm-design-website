@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
+import logo from './assets/rmlogo.jpeg';
 import './App.css';
 
 const PHONE = '412-209-5147';
@@ -61,7 +62,8 @@ export function Layout() {
             className="brand-link"
             onClick={closeMenu}
           >
-            RM Designs
+            <img src={logo} alt="" className="brand-logo" />
+            <span className="brand-name">RM Designs</span>
           </Link>
 
           <button

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { GALLERY_SECTIONS } from './galleryData';
+import { useGallery } from './hooks/useGallery.js';
 
 export default function GalleryPage() {
   const location = useLocation();
+  const { sections, loading, error } = useGallery();
   const flatGalleryImages = useMemo(
-    () => GALLERY_SECTIONS.flatMap((section) => section.images),
-    [],
+    () => sections.flatMap((section) => section.images),
+    [sections],
   );
   const [lightboxIndex, setLightboxIndex] = useState(null);
 
@@ -84,49 +85,77 @@ export default function GalleryPage() {
         </p>
       </header>
 
-      <nav className="gallery-tabs" aria-label="Gallery categories">
-        {GALLERY_SECTIONS.map((section) => (
-          <a key={section.id} className="gallery-tab" href={`#${section.id}`}>
-            {section.title}
-          </a>
-        ))}
-      </nav>
+      {loading ? (
+        <div className="gallery-status" role="status">
+          <p>Loading gallery…</p>
+        </div>
+      ) : null}
 
-      <div className="gallery-sections">
-        {GALLERY_SECTIONS.map((section) => (
-          <section
-            key={section.id}
-            id={section.id}
-            className="gallery-album"
-            aria-labelledby={`gallery-heading-${section.id}`}
-          >
-            <h2 id={`gallery-heading-${section.id}`} className="gallery-album-title">
-              {section.title}
-            </h2>
-            <div className="gallery-grid">
-              {section.images.map((img, index) => (
-                <figure key={`${section.id}-${index}`} className="gallery-cell">
-                  <button
-                    type="button"
-                    className="gallery-cell-trigger"
-                    onClick={() => openLightbox(img)}
-                    aria-label={`View larger: ${img.alt}`}
-                  >
-                    <img
-                      src={img.src}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      width={800}
-                      height={600}
-                    />
-                  </button>
-                </figure>
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
+      {error ? (
+        <div className="gallery-status gallery-status--error" role="alert">
+          <p>{error}</p>
+          <p className="gallery-status-hint">
+            Run <code>npm run upload-gallery</code> once to upload photos to Firebase.
+          </p>
+        </div>
+      ) : null}
+
+      {!loading && !error && sections.length === 0 ? (
+        <div className="gallery-status" role="status">
+          <p>No gallery photos yet.</p>
+          <p className="gallery-status-hint">
+            Run <code>npm run upload-gallery</code> to upload your albums.
+          </p>
+        </div>
+      ) : null}
+
+      {!loading && sections.length > 0 ? (
+        <>
+          <nav className="gallery-tabs" aria-label="Gallery categories">
+            {sections.map((section) => (
+              <a key={section.id} className="gallery-tab" href={`#${section.id}`}>
+                {section.title}
+              </a>
+            ))}
+          </nav>
+
+          <div className="gallery-sections">
+            {sections.map((section) => (
+              <section
+                key={section.id}
+                id={section.id}
+                className="gallery-album"
+                aria-labelledby={`gallery-heading-${section.id}`}
+              >
+                <h2 id={`gallery-heading-${section.id}`} className="gallery-album-title">
+                  {section.title}
+                </h2>
+                <div className="gallery-grid">
+                  {section.images.map((img, index) => (
+                    <figure key={`${section.id}-${img.storagePath ?? index}`} className="gallery-cell">
+                      <button
+                        type="button"
+                        className="gallery-cell-trigger"
+                        onClick={() => openLightbox(img)}
+                        aria-label={`View larger: ${img.alt}`}
+                      >
+                        <img
+                          src={img.src}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          width={800}
+                          height={600}
+                        />
+                      </button>
+                    </figure>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        </>
+      ) : null}
 
       {lightboxSlide ? (
         <div

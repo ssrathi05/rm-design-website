@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import BookingFormSection from './BookingFormSection.jsx';
 import { PhotoPlaceholder, PLACEHOLDER_LABELS } from './PhotoPlaceholder.jsx';
-import { GALLERY_SECTIONS, heroBackgroundImage } from './galleryData';
+import { heroBackgroundImage } from './galleryData';
 import rashmiProfile from './assets/rashmi_profile.JPG';
-import shreyaGrad from './assets/graduation/shreya_grad.jpg';
+import birthdayCoverFallback from './assets/birthday/brithdays_cover.jpeg';
+import { useGallery } from './hooks/useGallery.js';
 import { sectionCover } from './utils/galleryImages.js';
 const PHONE = '412-209-5147';
 const PHONE_HREF = 'tel:+14122095147';
@@ -161,6 +162,9 @@ function FaqAccordion() {  const [openIndex, setOpenIndex] = useState(null);
 
 export default function HomePage() {
   const location = useLocation();
+  const { sections: gallerySections } = useGallery();
+  const visionPhotoSrc =
+    sectionCover(gallerySections, 'birthdays')?.src ?? birthdayCoverFallback;
 
   useEffect(() => {
     if (location.pathname !== '/') return;
@@ -270,7 +274,7 @@ export default function HomePage() {
 
           <div className="services-ref-grid">
             {SERVICES.map((service) => {
-              const cover = sectionCover(service.sectionId);
+              const cover = sectionCover(gallerySections, service.sectionId);
               return (
                 <article key={service.title} className="service-ref-card">
                   <div className="service-ref-image">
@@ -330,8 +334,8 @@ export default function HomePage() {
           </div>
           <figure className="vision-photo">
             <img
-              src={shreyaGrad}
-              alt="RM Designs graduation decor setup"
+              src={visionPhotoSrc}
+              alt="RM Designs birthday decor setup"
               loading="lazy"
               decoding="async"
             />
@@ -390,8 +394,8 @@ export default function HomePage() {
             </h2>
           </div>
           <div className="instagram-grid">
-            {GALLERY_SECTIONS.slice(0, 4).map((section) => {
-              const cover = sectionCover(section.id);
+            {gallerySections.slice(0, 4).map((section) => {
+              const cover = sectionCover(gallerySections, section.id);
               return (
                 <a
                   key={section.id}
