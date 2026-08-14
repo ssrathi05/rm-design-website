@@ -9,7 +9,7 @@
  * Run: npm run upload-gallery
  */
 
-import { existsSync, readFileSync, readdirSync } from 'fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'fs';
 import { basename, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import admin from 'firebase-admin';
@@ -25,7 +25,13 @@ const SECTIONS = [
   { id: 'baby-showers', title: 'Baby Showers', folder: 'baby shower', sortOrder: 1 },
   { id: 'centerpieces', title: 'Centerpieces', folder: 'centerpieces', sortOrder: 2 },
   { id: 'graduation', title: 'Graduation', folder: 'graduation', sortOrder: 3 },
-  { id: 'birthdays', title: 'Birthdays', folder: 'birthday', sortOrder: 4 },
+  {
+    id: 'birthdays',
+    title: 'Birthdays',
+    folder: 'birthday',
+    sortOrder: 4,
+    coverFile: 'photo-output.jpeg',
+  },
   { id: 'south-asian', title: 'South Asian', folder: 'south asain', sortOrder: 5 },
 ];
 
@@ -141,9 +147,15 @@ async function uploadSection(bucket, section) {
     return null;
   }
 
+  // Newest files first so recent shoots appear at the top of each section.
   const files = readdirSync(folderPath)
     .filter((name) => IMAGE_EXT.test(name))
-    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    .sort((a, b) => {
+      const aTime = statSync(join(folderPath, a)).mtimeMs;
+      const bTime = statSync(join(folderPath, b)).mtimeMs;
+      if (bTime !== aTime) return bTime - aTime;
+      return a.localeCompare(b, undefined, { numeric: true });
+    });
 
   if (files.length === 0) {
     console.warn(`  Skipping ${section.title}: no images in folder`);
@@ -164,7 +176,9 @@ async function uploadSection(bucket, section) {
     await uploadFile(bucket, localPath, storagePath);
     process.stdout.write('done\n');
 
-    if (/cover/i.test(filename)) {
+    if (section.coverFile && filename === section.coverFile) {
+      coverStoragePath = storagePath;
+    } else if (!section.coverFile && /cover/i.test(filename)) {
       coverStoragePath = storagePath;
     }
 

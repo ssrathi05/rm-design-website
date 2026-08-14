@@ -4,7 +4,7 @@ import BookingFormSection from './BookingFormSection.jsx';
 import { PhotoPlaceholder, PLACEHOLDER_LABELS } from './PhotoPlaceholder.jsx';
 import { heroBackgroundImage } from './galleryData';
 import rashmiProfile from './assets/rashmi_profile.JPG';
-import birthdayCoverFallback from './assets/birthday/brithdays_cover.jpeg';
+import birthdayCoverFallback from './assets/birthday/photo-output.jpeg';
 import { useGallery } from './hooks/useGallery.js';
 import { sectionCover } from './utils/galleryImages.js';
 const PHONE = '412-209-5147';
